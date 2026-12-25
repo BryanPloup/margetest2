@@ -5,7 +5,7 @@ import java.util.Locale
 data class MarginInput(
     val purchasePriceHT: Double = 0.0,
     val salePriceHT: Double = 0.0,
-    val vatRate: Double = 20.0,
+    val vatRate: Double = 5.5,
     val coefficient: Double = 0.0
 )
 

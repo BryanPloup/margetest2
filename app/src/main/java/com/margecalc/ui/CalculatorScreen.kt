@@ -32,7 +32,7 @@ fun CalculatorScreen(
 ) {
     var purchasePriceStr by remember { mutableStateOf("") }
     var salePriceStr by remember { mutableStateOf("") }
-    var vatRateStr by remember { mutableStateOf("20") }
+    var vatRateStr by remember { mutableStateOf("5.5") }
     var coefficientStr by remember { mutableStateOf("") }
     var labelStr by remember { mutableStateOf("") }
     var inputMode by remember { mutableStateOf(InputMode.SALE_PRICE) }
@@ -41,7 +41,7 @@ fun CalculatorScreen(
 
     val purchasePrice = purchasePriceStr.replace(",", ".").toDoubleOrNull() ?: 0.0
     val salePrice = salePriceStr.replace(",", ".").toDoubleOrNull() ?: 0.0
-    val vatRate = vatRateStr.replace(",", ".").toDoubleOrNull() ?: 20.0
+    val vatRate = vatRateStr.replace(",", ".").toDoubleOrNull() ?: 5.5
     val coefficient = coefficientStr.replace(",", ".").toDoubleOrNull() ?: 0.0
 
     val result = remember(purchasePrice, salePrice, vatRate, coefficient, inputMode) {
