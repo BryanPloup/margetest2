@@ -5,6 +5,7 @@ import java.util.Locale
 data class MarginInput(
     val purchasePriceHT: Double = 0.0,
     val salePriceHT: Double = 0.0,
+    val salePriceTTC: Double = 0.0,
     val vatRate: Double = 5.5,
     val coefficient: Double = 0.0
 )
@@ -31,11 +32,14 @@ object MarginCalculator {
 
     fun calculate(input: MarginInput): MarginResult {
         val paHT = input.purchasePriceHT
-        val pvHT = if (input.salePriceHT > 0) input.salePriceHT
-                   else if (input.coefficient > 0) paHT * input.coefficient
-                   else 0.0
-
         val vatMultiplier = 1.0 + input.vatRate / 100.0
+        val pvHT = when {
+            input.salePriceHT > 0 -> input.salePriceHT
+            input.salePriceTTC > 0 -> input.salePriceTTC / vatMultiplier
+            input.coefficient > 0 -> paHT * input.coefficient
+            else -> 0.0
+        }
+
         val paTTC = paHT * vatMultiplier
         val pvTTC = pvHT * vatMultiplier
 

@@ -32,6 +32,7 @@ fun CalculatorScreen(
 ) {
     var purchasePriceStr by remember { mutableStateOf("") }
     var salePriceStr by remember { mutableStateOf("") }
+    var salePriceTTCStr by remember { mutableStateOf("") }
     var vatRateStr by remember { mutableStateOf("5.5") }
     var coefficientStr by remember { mutableStateOf("") }
     var labelStr by remember { mutableStateOf("") }
@@ -41,14 +42,20 @@ fun CalculatorScreen(
 
     val purchasePrice = purchasePriceStr.replace(",", ".").toDoubleOrNull() ?: 0.0
     val salePrice = salePriceStr.replace(",", ".").toDoubleOrNull() ?: 0.0
+    val salePriceTTC = salePriceTTCStr.replace(",", ".").toDoubleOrNull() ?: 0.0
     val vatRate = vatRateStr.replace(",", ".").toDoubleOrNull() ?: 5.5
     val coefficient = coefficientStr.replace(",", ".").toDoubleOrNull() ?: 0.0
 
-    val result = remember(purchasePrice, salePrice, vatRate, coefficient, inputMode) {
+    val result = remember(purchasePrice, salePrice, salePriceTTC, vatRate, coefficient, inputMode) {
         val input = when (inputMode) {
             InputMode.SALE_PRICE -> MarginInput(
                 purchasePriceHT = purchasePrice,
                 salePriceHT = salePrice,
+                vatRate = vatRate
+            )
+            InputMode.SALE_PRICE_TTC -> MarginInput(
+                purchasePriceHT = purchasePrice,
+                salePriceTTC = salePriceTTC,
                 vatRate = vatRate
             )
             InputMode.COEFFICIENT -> MarginInput(
@@ -138,13 +145,19 @@ fun CalculatorScreen(
                         FilterChip(
                             selected = inputMode == InputMode.SALE_PRICE,
                             onClick = { inputMode = InputMode.SALE_PRICE },
-                            label = { Text("Prix de vente") },
+                            label = { Text("PV HT") },
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = inputMode == InputMode.SALE_PRICE_TTC,
+                            onClick = { inputMode = InputMode.SALE_PRICE_TTC },
+                            label = { Text("PV TTC") },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = inputMode == InputMode.COEFFICIENT,
                             onClick = { inputMode = InputMode.COEFFICIENT },
-                            label = { Text("Coefficient") },
+                            label = { Text("Coef") },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -180,32 +193,49 @@ fun CalculatorScreen(
                         )
                     )
 
-                    if (inputMode == InputMode.SALE_PRICE) {
-                        OutlinedTextField(
-                            value = salePriceStr,
-                            onValueChange = { salePriceStr = it },
-                            label = { Text("Prix de vente HT (€)") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = PrimaryGreen,
-                                focusedLabelColor = PrimaryGreen
+                    when (inputMode) {
+                        InputMode.SALE_PRICE -> {
+                            OutlinedTextField(
+                                value = salePriceStr,
+                                onValueChange = { salePriceStr = it },
+                                label = { Text("Prix de vente HT (€)") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = PrimaryGreen,
+                                    focusedLabelColor = PrimaryGreen
+                                )
                             )
-                        )
-                    } else {
-                        OutlinedTextField(
-                            value = coefficientStr,
-                            onValueChange = { coefficientStr = it },
-                            label = { Text("Coefficient multiplicateur (ex: 2.5)") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = PrimaryGreen,
-                                focusedLabelColor = PrimaryGreen
+                        }
+                        InputMode.SALE_PRICE_TTC -> {
+                            OutlinedTextField(
+                                value = salePriceTTCStr,
+                                onValueChange = { salePriceTTCStr = it },
+                                label = { Text("Prix de vente TTC (€)") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = PrimaryGreen,
+                                    focusedLabelColor = PrimaryGreen
+                                )
                             )
-                        )
+                        }
+                        InputMode.COEFFICIENT -> {
+                            OutlinedTextField(
+                                value = coefficientStr,
+                                onValueChange = { coefficientStr = it },
+                                label = { Text("Coefficient multiplicateur (ex: 2.5)") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = PrimaryGreen,
+                                    focusedLabelColor = PrimaryGreen
+                                )
+                            )
+                        }
                     }
 
                     OutlinedTextField(
@@ -223,7 +253,7 @@ fun CalculatorScreen(
                 }
             }
 
-            if (purchasePrice > 0 && (salePrice > 0 || coefficient > 0)) {
+            if (purchasePrice > 0 && (salePrice > 0 || salePriceTTC > 0 || coefficient > 0)) {
                 ResultsCard(result = result)
             }
 
@@ -348,5 +378,5 @@ private fun SaveDialog(
 }
 
 private enum class InputMode {
-    SALE_PRICE, COEFFICIENT
+    SALE_PRICE, SALE_PRICE_TTC, COEFFICIENT
 }
